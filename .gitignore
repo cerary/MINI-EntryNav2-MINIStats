@@ -1,0 +1,15 @@
+build/
+plugin-app/build/
+*.o
+*.so
+*.a
+*.tar
+*.log
+*.png
+!docs/images/*.png
+!plugin-app/res/*.png
+*.html
+__pycache__/
+*.pyc
+.DS_Store
+._*

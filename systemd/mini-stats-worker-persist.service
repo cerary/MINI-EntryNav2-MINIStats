@@ -1,0 +1,16 @@
+[Unit]
+Description=MINI Stats Pure-MOST Diagnostic Worker (Persistent)
+After=vmostd.service
+Wants=vmostd.service
+
+[Service]
+Type=simple
+StandardOutput=null
+StandardError=null
+Environment="LD_LIBRARY_PATH=/usr/local/lib"
+ExecStart=/var/local/mini-stats/mini_stats_worker
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
