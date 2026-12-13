@@ -19,7 +19,27 @@ A pure in-car **MOST bus real-time telemetry and multi-ECU diagnostics suite** b
 
 ---
 
-## 1. Visual Feature Showcase (3:4 Code-Rendered Posters)
+## 1. Real-Car On-Unit Photos (2021 MINI F56 JCW · EntryNav2)
+
+> Captured directly on the factory **2021 MINI F56 JCW EntryNav2** circular center display running pure MOST (`0x06/0xF0`) live telemetry with zero external OBD dongles.
+
+<p align="center">
+  <img src="docs/images/real_01_engine_overview.jpg" alt="Real-car photo 01 - Engine Core Overview" width="46%" /><br/>
+  <sub><b>View 1 · Engine Core Overview</b>: B48 @ 1001 RPM · Oil Pressure 2.47 bar · Fuel Rail 350.0 bar · 12V 13.90 V · 6/6 ECUs Online</sub>
+</p>
+
+| View 2 · Fuel, O2 & 8/8 OBD Emission Readiness | View 3 · Full 6-ECU UDS Health Check (4.69s) |
+| :---: | :---: |
+| ![Real-car photo 02 - Fuel and Emissions](docs/images/real_02_fuel_emissions.jpg) | ![Real-car photo 03 - 6-ECU UDS Scan](docs/images/real_03_ecu_health.jpg) |
+
+<p align="center">
+  <img src="docs/images/real_04_interlock_console.jpg" alt="Real-car photo 04 - Clear Interlock Console" width="52%" /><br/>
+  <sub><b>View 4 · Rotary Control Console & Live Safety Interlock</b>: Automatically locks out DTC clearing at 706 RPM idle (requires 0 km/h &amp; 0 RPM ignition-on)</sub>
+</p>
+
+---
+
+## 2. Visual Feature Showcase (3:4 Code-Rendered Posters)
 
 | 01 · Overview & Architecture | 02 · Live Telemetry: Engine Core & Fuel/Emissions |
 | :---: | :---: |
@@ -35,13 +55,13 @@ A pure in-car **MOST bus real-time telemetry and multi-ECU diagnostics suite** b
 
 ---
 
-## 2. Key Architecture & Automotive Safety Highlights
+## 3. Key Architecture & Automotive Safety Highlights
 
 - **Strict Process Isolation (`mini_stats_worker` + `MiniStatsApp`)**: `libMiniStatsApp.so` inside `HmiMain3D` has **zero `libvmostclient` / `libcds` linkage** and communicates exclusively via bounded non-blocking `AF_UNIX` IPC (`/tmp/mini_stats.sock`, `≤ 25 ms`). Heavy clear-interlock and clear-confirm operations run on a dedicated helper pthread so `HmiMain3D` never blocks.
 - **Zero Idle Bus Traffic**: Leaving the app triggers `SET_PAGE NONE` after a 350 ms intra-app debounce, dropping MOST polling to **0 tx / 0 CPU**. A one-click `MOST Auto Polling` toggle on the console also silences all diagnostic traffic before visiting a dealer (ISTA).
 - **4 Live Canvas Views (`State 10 · <toolbarHmiState>`)**: Native left curved icon rail (`selectAction` zero-flicker switching + FNV-1a dirty-diff caching + reusable `zlib` stream):
   1. **Engine Core (`2 Hz`)**: Relative boost, oil pressure, high-pressure rail, 12V battery (20-segment LED bars), central F56 thermal ring + 6-ECU badges, and 2×4 thermal/AFR/ignition/ST·LT trim/MAF grid.
-  2. **Fuel, Emissions & Torque (`1 Hz`)**: Target λ, front/rear O2, fuel rate, exhaust flow, EVAP purge, throttle/dual pedal D·E, actual/friction torque, **7-item Mode 01 OBD Readiness**, RON adaptation, ECU odometer, post-clear distance/warmups, and DME/8AT HW IDs.
+  2. **Fuel, Emissions & Torque (`1 Hz`)**: Target λ, front/rear O2, fuel rate, exhaust flow, EVAP purge, throttle/dual pedal D·E, actual/friction torque, **8-item Mode 01 OBD Readiness**, RON adaptation, ECU odometer, post-clear distance/warmups, and DME/8AT HW IDs.
   3. **6-ECU UDS Health Check**: Whitelisted `UDS 19 02 AF` batch scan (`DME 0x12 / EGS 0x18 / DSC 0x29 / BDC 0x40 / KOMBI 0x60 / HU 0x63`, ~4.4s) with green/amber/red severity grading and latency readouts.
   4. **Clear Interlock Dashboard**: Live speed (`0 km/h`), RPM (`0 RPM`), MOST channel readiness, and last clear verification receipt.
 - **3 Native EntryNav2 RHMI Screens (`States 14 / 15 / 16`)**:
@@ -52,7 +72,7 @@ A pure in-car **MOST bus real-time telemetry and multi-ECU diagnostics suite** b
 
 ---
 
-## 3. Offline Cross-Compilation (macOS / Linux + Zig)
+## 4. Offline Cross-Compilation (macOS / Linux + Zig)
 
 Requires `zig` (`arm-linux-gnueabihf.2.15`, `-mcpu=cortex_a15+neon`), `llvm-readelf`, `llvm-ifs`, `python3` + `Pillow`, and your own extracted EntryNav2 `runtime.tar` / `libvmost*.so.1.6.0`:
 
@@ -67,7 +87,7 @@ bash build.sh
 
 ---
 
-## 4. Head-Unit Deployment (RAM-First)
+## 5. Head-Unit Deployment (RAM-First)
 
 ```sh
 # 1. RAM-only worker trial (zero flash writes; reverts completely on reboot)
@@ -84,7 +104,7 @@ sh deploy/uninstall.sh [--purge]
 
 ---
 
-## 5. License
+## 6. License
 
 `Copyright (c) 2026 cerary. All rights reserved.`
 

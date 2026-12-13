@@ -19,7 +19,27 @@
 
 ---
 
-## 一、全功能界面图鉴（3:4 竖版代码实渲染）
+## 一、实车中控实拍（2021 MINI F56 JCW · EntryNav2）
+
+> 以下均为 **2021 款中规 MINI F56 JCW 实车中控圆屏** 直接拍摄画面（纯 MOST 总线 `0x06/0xF0` 实时数据，未插任何外接 OBD 盒子）。
+
+<p align="center">
+  <img src="docs/images/real_01_engine_overview.jpg" alt="实车实拍 01 · 机舱核心总览" width="46%" /><br/>
+  <sub><b>图标 1 · 机舱核心总览</b>：B48 1001 RPM · 机油压力 2.47 bar · 高压直喷油轨 350.0 bar · 12V 13.90 V · 6/6 ECU 在线</sub>
+</p>
+
+| 图标 2 · 燃油、氧传感与年检排放 8/8 就绪 | 图标 3 · 全车 6 模块 UDS 体检完成（4.69s） |
+| :---: | :---: |
+| ![实车实拍 02 · 燃油与排放就绪](docs/images/real_02_fuel_emissions.jpg) | ![实车实拍 03 · 全车 6 模块 UDS 体检](docs/images/real_03_ecu_health.jpg) |
+
+<p align="center">
+  <img src="docs/images/real_04_interlock_console.jpg" alt="实车实拍 04 · 旋钮操作台与怠速清码互锁" width="52%" /><br/>
+  <sub><b>图标 4 · 旋钮操作台与清码安全互锁</b>：实车怠速 706 RPM 时自动触发 <code>已锁定 · 禁止清码</code>，必须先熄火通电（0 RPM）才允许进入二级确认</sub>
+</p>
+
+---
+
+## 二、全功能界面图鉴（3:4 竖版代码实渲染）
 
 > 注：海报 P01–P03 中的 4 幅 `State 10` 中控画布由车机同源 C++98 渲染器（[plugin-app/src/stats_draw.cpp](plugin-app/src/stats_draw.cpp)）直接编译输出并叠加原厂 `63×54` 单色图标；P04–P05 中的 `State 14 / 15 / 16` 为按 [stats_app_resources.py](plugin-app/toolchain/stats_app_resources.py) 与 EntryNav2 `Spec_A4A.pbw` 布局规范还原的离线 1:1 渲染预览。
 
@@ -37,7 +57,7 @@
 
 ---
 
-## 二、核心架构与车规级安全设计
+## 三、核心架构与车规级安全设计
 
 ### 1. 纯 MOST 进程隔离架构（`mini_stats_worker` + `MiniStatsApp`）
 - **严格隔离总线与 HMI 渲染进程**：车机 `HmiMain3D` 进程内的 `libMiniStatsApp.so` **零链接 `libvmostclient` / `libcds`**，仅通过非阻塞 `AF_UNIX` 套接字（`/tmp/mini_stats.sock`，单次上限 `≤ 25 ms`）与独立后台守护进程 `mini_stats_worker` 通信，杜绝阻塞车机 UI 主线程。
@@ -50,7 +70,7 @@
 | 视图 | 刷新节拍 | 核心内容 |
 | :--- | :---: | :--- |
 | **图标 1 · 机舱核心** | `2 Hz` | 涡轮相对增压（绝压−大气压解算）、机油压力、高压直喷油轨、12V 电压（20 段 LED 条）；中央 F56 俯视热态环 + 6 ECU 状态徽章；右侧 2×4 高频热管理（机油温/水温/IAT/三元催化/AFR λ/点火提前角/ST·LT 修正/MAF 负荷） |
-| **图标 2 · 燃油 · 排放** | `1 Hz` | 目标空燃比 λ (`01 44`)、前宽域氧电流 (`01 34`)、后氧电压 (`01 15`)、瞬时喷油速率、排气流量、EVAP 碳罐吹扫、节气门/双路油门踏板 D·E、实际与摩擦扭矩；中栏 **OBD 年检 7 项排放就绪状态（Mode 01 Readiness）**；右栏适配汽油 RON、ECU 底层里程、清码后里程/暖机数及 DME/8AT 硬件号 |
+| **图标 2 · 燃油 · 排放** | `1 Hz` | 目标空燃比 λ (`01 44`)、前宽域氧电流 (`01 34`)、后氧电压 (`01 15`)、瞬时喷油速率、排气流量、EVAP 碳罐吹扫、节气门/双路油门踏板 D·E、实际与摩擦扭矩；中栏 **OBD 年检 8 项排放就绪状态（Mode 01 Readiness）**；右栏适配汽油 RON、ECU 底层里程、清码后里程/暖机数及 DME/8AT 硬件号 |
 | **图标 3 · 全车 6 ECU** | 按需 / `1 Hz` | 一键 `UDS 19 02 AF` 批量扫描白名单 6 大核心控制器（`DME 0x12 / EGS 0x18 / DSC 0x29 / BDC 0x40 / KOMBI 0x60 / HU 0x63`，约 `4.4 s`），三色分级（0 码绿 / 历史码橙 / 活跃码红），展示响应延迟、UDS 会话与前 3 条故障码及 `+N` 溢出提示 |
 | **图标 4 · 清码与控制** | `1 Hz` | 实时安全互锁状态看板（车速 `0 km/h` + 转速 `0 RPM` + MOST 通道）、目标 ECU 摘要与上次清码 `N → 0` 复读回执 |
 
@@ -68,7 +88,7 @@
 
 ---
 
-## 三、仓库目录结构
+## 四、仓库目录结构
 
 ```text
 MINI-EntryNav2-MINIStats/
@@ -95,7 +115,7 @@ MINI-EntryNav2-MINIStats/
 
 ---
 
-## 四、离线交叉编译（macOS / Linux + Zig）
+## 五、离线交叉编译（macOS / Linux + Zig）
 
 ### 1. 构建前置条件
 - `zig`（推荐 `0.15+`，目标 `arm-linux-gnueabihf.2.15`, `-mcpu=cortex_a15+neon`）
@@ -122,7 +142,7 @@ bash build.sh
 
 ---
 
-## 五、车机部署（只读 /tmp 内存先行）
+## 六、车机部署（只读 /tmp 内存先行）
 
 > **⚠️ 安全铁律**：
 > - 首次验证务必先用 **`/tmp` 内存模式** 测试后台进程；
@@ -156,7 +176,7 @@ sh deploy/uninstall.sh --purge  # 同时清除插件数据目录
 
 ---
 
-## 六、原创版权声明与非商业开源许可
+## 七、原创版权声明与非商业开源许可
 
 - **版权声明**：`Copyright (c) 2026 cerary. All rights reserved.`
 - **原创性说明**：本仓库中的所有 C / C++98 源码、单色图标与构建测试脚本均为作者**独立原创编写**；链接与本地离线构建所需的车机系统库与资源文件属于原厂系统（本仓库不包含、不分发）。
